@@ -444,5 +444,14 @@
     <string name="about_deepseek">Fast, low-cost step-by-step tasks.</string>
     <string name="about_openrouter">Hundreds of models with one key.</string>
     <string name="about_claude">Runs through the Claude bridge on your computer.</string>
+    <string name="custom_api_desc">Connect any OpenAI-compatible API: local server, private gateway, or a provider not listed above. Type Only works without microphone access.</string>
+    <string name="hint_custom_base_url">API base URL (e.g. https://host/v1)</string>
+    <string name="hint_custom_api_key">API key (stored encrypted on this phone)</string>
+    <string name="hint_custom_model">Model id</string>
+    <string name="toast_custom_saved">Custom API settings saved</string>
+    <string name="err_custom_needs_url_key">Enter an API URL and key first.</string>
+    <string name="err_custom_models">Could not load models.</string>
+    <string name="custom_models_loaded_fmt">Loaded %1$d models. Tap one to use it.</string>
+    <string name="err_add_custom_config">Choose Custom API, enter its URL, key and model, then save.</string>
     <string name="sheet_use">Use %1$s</string>
 </resources>

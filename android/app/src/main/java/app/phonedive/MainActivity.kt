@@ -1502,6 +1502,7 @@ class MainActivity : Activity() {
             Triple("deepseek", "DeepSeek Flash", getString(if (prefs.deepseekKey != null) R.string.provider_tag_ready else R.string.provider_tag_api_key)),
             Triple("gemini_flash", "Gemini 3.8 Flash", getString(R.string.provider_tag_free_api)),
             Triple("claude", "Claude", getString(R.string.provider_tag_local_bridge)),
+            Triple("custom", "Custom API", getString(if (prefs.customKey != null) R.string.provider_tag_ready else R.string.provider_tag_api_key)),
         )
         for ((id, title, tag) in items) {
             val active = prefs.provider == id
@@ -1730,6 +1731,42 @@ class MainActivity : Activity() {
                     prefs.bridgeUrl = u.text.toString().trim().ifEmpty { "http://127.0.0.1:8765" }
                     Toast.makeText(this, getString(R.string.toast_saved), Toast.LENGTH_SHORT).show()
                 })
+            }
+            "custom" -> {
+                providerConfig.addView(mutedText(getString(R.string.custom_api_desc)), lp(bottom = 8))
+                val url = cleanInput(getString(R.string.hint_custom_base_url), prefs.customBaseUrl)
+                val model = cleanInput(getString(R.string.hint_custom_model), prefs.customModel)
+                val savedKey = prefs.customKey
+                val key = cleanInput(if (!savedKey.isNullOrBlank()) getString(R.string.hint_key_saved_last4_fmt, savedKey.takeLast(4)) else getString(R.string.hint_custom_api_key), "", secret = true)
+                providerConfig.addView(url, lp(bottom = 6)); providerConfig.addView(key, lp(bottom = 6)); providerConfig.addView(model, lp(bottom = 6))
+                val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                actions.addView(pillButton(getString(R.string.btn_save), accentBlue) {
+                    prefs.customBaseUrl = url.text.toString().trim().ifBlank { "https://api.openai.com/v1" }
+                    prefs.customModel = model.text.toString().trim()
+                    key.text.toString().trim().takeIf { it.isNotEmpty() }?.let { prefs.customKey = it }
+                    AgentService.instance?.applySettings(); Toast.makeText(this, R.string.toast_custom_saved, Toast.LENGTH_SHORT).show(); renderProviders()
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+                actions.addView(pillButton(getString(R.string.btn_refresh_list), accentGreen) {
+                    val base = url.text.toString().trim(); val apiKey = key.text.toString().trim().ifBlank { prefs.customKey.orEmpty() }
+                    if (base.isBlank() || apiKey.isBlank()) Toast.makeText(this, R.string.err_custom_needs_url_key, Toast.LENGTH_LONG).show()
+                    else scope.launch {
+                        Toast.makeText(this@MainActivity, R.string.btn_refreshing, Toast.LENGTH_SHORT).show()
+                        runCatching { CustomProviderCatalog.fetchModels(base, apiKey) }
+                            .onSuccess { models ->
+                                prefs.customBaseUrl = base; prefs.customKey = apiKey; prefs.customModelsJson = CustomModelInfo.listToJson(models)
+                                if (models.none { it.id == prefs.customModel }) models.firstOrNull()?.let { prefs.customModel = it.id }
+                                Toast.makeText(this@MainActivity, getString(R.string.toast_models_count, models.size), Toast.LENGTH_SHORT).show(); renderProviders()
+                            }
+                            .onFailure { Toast.makeText(this@MainActivity, it.message ?: getString(R.string.err_custom_models), Toast.LENGTH_LONG).show() }
+                    }
+                }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8f) })
+                providerConfig.addView(actions, lp(bottom = 6))
+                val models = prefs.customModels
+                if (models.isNotEmpty()) {
+                    providerConfig.addView(mutedText(getString(R.string.custom_models_loaded_fmt, models.size)), lp(bottom = 4))
+                    val bar = segmentedContainer(); models.take(8).forEach { item -> bar.addView(segmentBtn(item.name, prefs.customModel == item.id) { prefs.customModel = item.id; renderProviders() }) }
+                    providerConfig.addView(bar, lp(bottom = 6))
+                }
             }
         }
         // Global Automatic Backup Failover selector (for all turn-based providers)

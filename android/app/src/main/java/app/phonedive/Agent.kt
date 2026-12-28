@@ -641,6 +641,7 @@ class Agent(private val svc: AgentService) {
         "deepseek" -> prefs.deepseekKey?.let { DeepSeekPlanner(it, prefs.deepseekModel) }
         "gemini_flash", "gemini_live" -> prefs.geminiKey?.let { GeminiFlashPlanner(it, prefs.geminiFlashModel) }
         "claude" -> prefs.bridgeUrl.takeIf { it.isNotBlank() }?.let { BridgePlanner(it, prefs.claudeModel, prefs.claudeEffort) }
+        "custom" -> prefs.customKey?.takeIf { it.isNotBlank() }?.let { CustomPlanner(prefs.customBaseUrl, it, prefs.customModel) }
         else -> null
     }
 
@@ -790,6 +791,7 @@ class Agent(private val svc: AgentService) {
                 "chatgpt" -> uiRes.getString(R.string.err_signin_chatgpt)
                 "gemini_flash", "gemini_live" -> uiRes.getString(R.string.err_add_gemini_key)
                 "openrouter" -> uiRes.getString(R.string.err_add_openrouter_key)
+                "custom" -> uiRes.getString(R.string.err_add_custom_config)
                 else -> uiRes.getString(R.string.err_add_deepseek_key)
             }
             svc.overlay.agentText(hint, 4500)
@@ -913,6 +915,7 @@ class Agent(private val svc: AgentService) {
         "deepseek" -> "DeepSeek"
         "gemini_flash" -> "Gemini Flash"
         "claude" -> "Claude"
+        "custom" -> "Custom API"
         else -> prefs.provider
     }
 

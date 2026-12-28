@@ -529,6 +529,7 @@ class AgentService : AccessibilityService(), Voice.Listener {
                     "gemini_flash" -> prefs.geminiFlashModel = it
                     "gemini_live" -> prefs.geminiLiveModel = it
                     "openai_realtime" -> prefs.openaiRealtimeModel = it
+                    "custom" -> prefs.customModel = it
                     else -> prefs.claudeModel = it
                 }
             }

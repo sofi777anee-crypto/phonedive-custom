@@ -28,7 +28,7 @@ class Prefs(context: Context) {
     private fun put(name: String, value: Long) = sp.edit().putLong(name, value).apply()
 
     // ---- Active AI Provider ----
-    // "skydive" | "gemini_live" | "openai_realtime" | "openrouter" | "chatgpt" | "deepseek" | "gemini_flash" | "claude"
+    // "skydive" | "gemini_live" | "openai_realtime" | "openrouter" | "chatgpt" | "deepseek" | "gemini_flash" | "claude" | "custom"
     var provider: String
         get() = sp.getString("provider", null) ?: if (!geminiKey.isNullOrBlank()) "gemini_live" else "deepseek"
         set(v) = put("provider", v)
@@ -91,6 +91,11 @@ class Prefs(context: Context) {
     var claudeModel: String get() = str("claude_model", "sonnet"); set(v) = put("claude_model", v)
     var claudeEffort: String get() = str("claude_effort", "low"); set(v) = put("claude_effort", v)
     var bridgeUrl: String get() = str("bridge_url", "http://127.0.0.1:8765"); set(v) = put("bridge_url", v)
+    /** Any OpenAI-compatible API root, for example https://host.example/v1. */
+    var customBaseUrl: String get() = str("custom_base_url", "https://api.openai.com/v1"); set(v) = put("custom_base_url", v)
+    var customModel: String get() = str("custom_model", "gpt-4o-mini"); set(v) = put("custom_model", v)
+    var customModelsJson: String get() = str("custom_models_json", ""); set(v) = put("custom_models_json", v)
+    val customModels: List<CustomModelInfo> get() = CustomModelInfo.listFromJson(customModelsJson)
 
     // ---- App UI Language ----
     // "en" (English, default) | "ar" (Arabic)
@@ -189,6 +194,7 @@ class Prefs(context: Context) {
             "chatgpt" -> chatGptSignedIn
             "deepseek" -> !deepseekKey.isNullOrBlank()
             "claude" -> bridgeUrl.isNotBlank()
+            "custom" -> !customKey.isNullOrBlank() && customBaseUrl.isNotBlank() && customModel.isNotBlank()
             else -> true
         }
 
@@ -199,8 +205,9 @@ class Prefs(context: Context) {
         "openrouter" -> !openrouterKey.isNullOrBlank()
         "chatgpt" -> chatGptSignedIn
         "deepseek" -> !deepseekKey.isNullOrBlank()
-        "claude" -> bridgeUrl.isNotBlank()
-        else -> false
+            "claude" -> bridgeUrl.isNotBlank()
+            "custom" -> !customKey.isNullOrBlank() && customBaseUrl.isNotBlank() && customModel.isNotBlank()
+            else -> false
     }
 
     // ---- Encrypted Secrets (Android Keystore AES-GCM) ----
@@ -212,6 +219,7 @@ class Prefs(context: Context) {
         set(v) = setSecret("gmk", v)
     var openaiKey: String? get() = getSecret("oak"); set(v) = setSecret("oak", v)
     var openrouterKey: String? get() = getSecret("ork"); set(v) = setSecret("ork", v)
+    var customKey: String? get() = getSecret("cuk"); set(v) = setSecret("cuk", v)
     var chatGptAccessToken: String? get() = getSecret("cg_at"); set(v) = setSecret("cg_at", v)
     var chatGptRefreshToken: String? get() = getSecret("cg_rt"); set(v) = setSecret("cg_rt", v)
     var skydiveAccessToken: String? get() = getSecret("sd_at"); set(v) = setSecret("sd_at", v)

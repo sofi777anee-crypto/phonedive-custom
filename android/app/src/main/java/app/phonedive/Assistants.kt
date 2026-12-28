@@ -16,6 +16,7 @@ object Assistants {
         Provider("deepseek", "DeepSeek", "DeepSeek", R.drawable.ic_ai_deepseek),
         Provider("openrouter", "OpenRouter", "OpenRouter", R.drawable.ic_ai_openrouter),
         Provider("claude", "Claude", "Claude", R.drawable.ic_ai_claude),
+        Provider("custom", "Custom API", "Custom", R.drawable.ic_ai_openai),
     )
 
     fun provider(id: String) = all.firstOrNull { it.id == id } ?: all.first()
@@ -29,6 +30,7 @@ object Assistants {
         "deepseek" -> prefs.deepseekModel
         "gemini_flash" -> prefs.geminiFlashModel
         "claude" -> prefs.claudeModel
+        "custom" -> prefs.customModel
         else -> ""
     }
 
@@ -66,6 +68,9 @@ object Assistants {
                 if (list.any { it.id == current }) list else listOf(Model(current, displayName(provider, current))) + list
             }
             "skydive" -> return listOf(Model("", "Skydive"))
+            "custom" -> return prefs.customModels.map { Model(it.id, it.name) }.let { list ->
+                if (list.any { it.id == current }) list else listOf(Model(current, displayName(provider, current))) + list
+            }
             else -> emptyList()
         }
         return (known + current).distinct().map { Model(it, displayName(provider, it)) }
@@ -81,6 +86,7 @@ object Assistants {
             "deepseek" -> prefs.deepseekModel = model
             "gemini_flash" -> prefs.geminiFlashModel = model
             "claude" -> prefs.claudeModel = model
+            "custom" -> prefs.customModel = model
         }
         activate(prefs, provider)
     }

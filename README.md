@@ -58,6 +58,10 @@ The app is open source. Your AI provider may charge for access. [Test and measur
 | **Gemini Flash** | Streaming multimodal turns | Fast vision + OCR planning with adaptive thinking | Gemini API key |
 | **Claude Code** | Local streaming bridge | Runs your local `claude` CLI over `127.0.0.1:8765` (Termux or USB `adb reverse`) | Your Claude Pro/Max login |
 
+### Custom OpenAI-compatible APIs
+
+The Android build in this fork includes a **Custom API** provider for any service exposing the common OpenAI-compatible endpoints. Enter an API base URL such as `https://host.example/v1`, paste the key (stored locally through Android Keystore encryption), then tap **Refresh list** to load model IDs from `GET /models`. The selected model is used through streaming `POST /chat/completions`; pasted `/models` and `/chat/completions` URLs are normalized automatically. Choose **Type Only** to control the phone by writing commands without microphone access.
+
 ---
 
 ## Android vs iOS Engine
